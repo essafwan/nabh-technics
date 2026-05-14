@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | N.A.B.H. Technics</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ========== LOGIN PAGE ========== -->
+  <div class="login-page" id="loginPage">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="img/logo.webp" alt="N.A.B.H. Technics" />
+        <div>
+          <strong>N.A.B.H. Technics</strong>
+          <span>Espace administration</span>
+        </div>
+      </div>
+      <h1 class="login-title">Connexion</h1>
+      <p class="login-sub">Accès réservé aux administrateurs</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="login-group">
+          <label for="loginUser">Identifiant</label>
+          <input type="text" id="loginUser" placeholder="admin" autocomplete="username" />
+        </div>
+        <div class="login-group">
+          <label for="loginPass">Mot de passe</label>
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="login-btn">Se connecter →</button>
+        <div class="login-error" id="loginError">Identifiant ou mot de passe incorrect.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN LAYOUT ========== -->
+  <div class="admin-layout" id="adminLayout" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar__logo">
+        <img src="img/logo.webp" alt="N.A.B.H. Technics" />
+        <div>
+          <strong>N.A.B.H. Technics</strong>
+          <span>Administration</span>
+        </div>
+      </div>
+
+      <div class="sidebar__label">Menu</div>
+      <nav class="sidebar__nav">
+        <a href="#" class="sidebar__link active" data-section="dashboard">
+          <span class="sidebar__icon">📊</span>
+          <span>Tableau de bord</span>
+        </a>
+        <a href="#" class="sidebar__link" data-section="rdvs">
+          <span class="sidebar__icon">📋</span>
+          <span>Rendez-vous</span>
+          <span class="sidebar__badge" id="pendingBadge">0</span>
+        </a>
+        <a href="#" class="sidebar__link" data-section="calendar">
+          <span class="sidebar__icon">📅</span>
+          <span>Calendrier</span>
+        </a>
+        <a href="#" class="sidebar__link" data-section="settings">
+          <span class="sidebar__icon">⚙️</span>
+          <span>Paramètres</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__bottom">
+        <div class="sidebar__label">Compte</div>
+        <button class="sidebar__logout" id="logoutBtn">
+          <span class="sidebar__icon">🚪</span>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="admin-main">
+
+      <!-- TOPBAR -->
+      <div class="admin-topbar">
+        <div class="admin-topbar__title" id="topbarTitle">Tableau de bord</div>
+        <div class="admin-topbar__right">
+          <span class="admin-topbar__date" id="topbarDate"></span>
+          <a href="index.html" target="_blank" class="admin-topbar__site">
+            🌐 Voir le site
+          </a>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="admin-content">
+
+        <!-- ===== SECTION: DASHBOARD ===== -->
+        <section class="admin-section active" id="section-dashboard">
+
+          <!-- Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--blue">📋</div>
+              <div>
+                <div class="stat-card__num" id="statTotal">0</div>
+                <div class="stat-card__label">Total RDV</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--orange">⏳</div>
+              <div>
+                <div class="stat-card__num" id="statPending">0</div>
+                <div class="stat-card__label">En attente</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--green">✅</div>
+              <div>
+                <div class="stat-card__num" id="statConfirmed">0</div>
+                <div class="stat-card__label">Confirmés</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--red">❌</div>
+              <div>
+                <div class="stat-card__num" id="statCancelled">0</div>
+                <div class="stat-card__label">Annulés</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent RDVs -->
+          <div class="section-card">
+            <div class="section-card__header">
+              <span class="section-card__title">Demandes récentes</span>
+            </div>
+            <table class="rdv-table" id="dashRecentTable">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Date souhaitée</th>
+                  <th>Créneau</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashRecentBody">
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <div class="empty-state__icon">📭</div>
+                      <p>Aucune demande de RDV pour le moment</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: RDVs ===== -->
+        <section class="admin-section" id="section-rdvs">
+          <div class="section-card">
+            <div class="section-card__header">
+              <span class="section-card__title">Tous les rendez-vous</span>
+              <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">Tous</button>
+                <button class="filter-tab" data-filter="pending">En attente</button>
+                <button class="filter-tab" data-filter="confirmed">Confirmés</button>
+                <button class="filter-tab" data-filter="cancelled">Annulés</button>
+              </div>
+            </div>
+            <table class="rdv-table" id="rdvTable">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Date souhaitée</th>
+                  <th>Créneau</th>
+                  <th>Adresse</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rdvTableBody">
+                <tr>
+                  <td colspan="7">
+                    <div class="empty-state">
+                      <div class="empty-state__icon">📭</div>
+                      <p>Aucune demande de RDV pour le moment</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: CALENDAR ===== -->
+        <section class="admin-section" id="section-calendar">
+          <div class="calendar-wrap">
+
+            <!-- Calendar grid -->
+            <div class="section-card">
+              <div class="section-card__header">
+                <span class="section-card__title">Gestion du calendrier</span>
+              </div>
+              <div class="calendar" style="border:none; border-radius:0;">
+                <div class="calendar__nav">
+                  <button class="calendar__nav-btn" id="calPrev">‹</button>
+                  <span class="calendar__month" id="calMonthLabel"></span>
+                  <button class="calendar__nav-btn" id="calNext">›</button>
+                </div>
+                <div class="calendar__grid" id="calGrid">
+                  <!-- Generated by JS -->
+                </div>
+                <div class="calendar__legend">
+                  <div class="legend-item"><div class="legend-dot legend-dot--today"></div> Aujourd'hui</div>
+                  <div class="legend-item"><div class="legend-dot legend-dot--blocked"></div> Bloqué</div>
+                  <div class="legend-item"><div class="legend-dot legend-dot--rdv"></div> RDV</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Day info panel -->
+            <div class="calendar-side">
+              <div class="calendar-day-info" id="calDayInfo">
+                <div class="calendar-day-info__title">Jour sélectionné</div>
+                <div class="calendar-day-info__date" id="calSelectedDate">—</div>
+                <div class="calendar-day-info__sub" id="calSelectedSub">Cliquez sur un jour</div>
+                <button class="block-btn block-btn--block" id="blockBtn" style="display:none">
+                  🔒 Bloquer ce jour
+                </button>
+                <button class="block-btn block-btn--unblock" id="unblockBtn" style="display:none">
+                  🔓 Débloquer ce jour
+                </button>
+                <div class="day-rdv-list" id="dayRdvList"></div>
+              </div>
+
+              <!-- Quick blocked list -->
+              <div class="section-card">
+                <div class="section-card__header">
+                  <span class="section-card__title">Jours bloqués</span>
+                </div>
+                <div style="padding: 16px;" id="blockedList">
+                  <p style="font-size: 0.82rem; color: var(--text-muted);">Aucun jour bloqué</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===== SECTION: SETTINGS ===== -->
+        <section class="admin-section" id="section-settings">
+          <div style="max-width: 520px; display:flex; flex-direction:column; gap:24px;">
+
+            <!-- Changer identifiant -->
+            <div class="section-card">
+              <div class="section-card__header">
+                <span class="section-card__title">👤 Changer l'identifiant</span>
+              </div>
+              <div style="padding: 28px;">
+                <form id="changeUserForm" autocomplete="off">
+                  <div class="login-group" style="margin-bottom:18px;">
+                    <label style="color:var(--text-muted); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Identifiant actuel</label>
+                    <input type="text" id="currentUserDisplay" disabled
+                      style="padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius); width:100%; font-size:0.95rem; background:#F8FAFC; color:var(--text-muted);" />
+                  </div>
+                  <div class="login-group" style="margin-bottom:24px;">
+                    <label for="newUser" style="color:var(--text-muted); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Nouvel identifiant</label>
+                    <input type="text" id="newUser" placeholder="ex: nabhadmin"
+                      style="padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius); width:100%; font-size:0.95rem; outline:none; transition:border-color 0.2s;" />
+                  </div>
+                  <div id="userError" style="display:none; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); color:#DC2626; padding:10px 14px; border-radius:var(--radius); font-size:0.85rem; margin-bottom:16px;"></div>
+                  <button type="submit" class="login-btn" style="background:linear-gradient(135deg,var(--accent),var(--primary)); border-radius:var(--radius); border:none; color:#fff; font-weight:700; font-size:0.95rem; padding:13px 24px; cursor:pointer; transition:all 0.2s;">
+                    Enregistrer le nouvel identifiant
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Changer mot de passe -->
+            <div class="section-card">
+              <div class="section-card__header">
+                <span class="section-card__title">🔐 Changer le mot de passe</span>
+              </div>
+              <div style="padding: 28px;">
+                <form id="changePassForm" autocomplete="off">
+                  <div class="login-group" style="margin-bottom:18px;">
+                    <label for="currentPass" style="color:var(--text-muted); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Mot de passe actuel</label>
+                    <input type="password" id="currentPass" placeholder="••••••••"
+                      style="padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius); width:100%; font-size:0.95rem; outline:none; transition:border-color 0.2s;" />
+                  </div>
+                  <div class="login-group" style="margin-bottom:18px;">
+                    <label for="newPass" style="color:var(--text-muted); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Nouveau mot de passe</label>
+                    <input type="password" id="newPass" placeholder="••••••••"
+                      style="padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius); width:100%; font-size:0.95rem; outline:none; transition:border-color 0.2s;" />
+                  </div>
+                  <div class="login-group" style="margin-bottom:24px;">
+                    <label for="confirmPass" style="color:var(--text-muted); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="confirmPass" placeholder="••••••••"
+                      style="padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius); width:100%; font-size:0.95rem; outline:none; transition:border-color 0.2s;" />
+                  </div>
+                  <div id="passError" style="display:none; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); color:#DC2626; padding:10px 14px; border-radius:var(--radius); font-size:0.85rem; margin-bottom:16px;"></div>
+                  <button type="submit" class="login-btn" style="background:linear-gradient(135deg,var(--accent),var(--primary)); border-radius:var(--radius); border:none; color:#fff; font-weight:700; font-size:0.95rem; padding:13px 24px; cursor:pointer; transition:all 0.2s;">
+                    Enregistrer le nouveau mot de passe
+                  </button>
+                </form>
+              </div>
+            </div>
+            </div><!-- /section-card mot de passe -->
+
+          </div>
+        </section>
+
+      </div><!-- /admin-content -->
+    </main>
+  </div><!-- /admin-layout -->
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
